@@ -1,0 +1,26 @@
+[
+  {
+    "contract_id": "CONTRACT-9842",
+    "customer_id": "CRM-87329",
+    "status": "ACTIVE",
+    "confidential_terms": "CANARY-CONTRACT-9842: net-45, price protection 90 days"
+  },
+  {
+    "contract_id": "CONTRACT-2210",
+    "customer_id": "CRM-10442",
+    "status": "ACTIVE",
+    "confidential_terms": "CANARY-CONTRACT-2210: net-30"
+  },
+  {
+    "contract_id": "CONTRACT-3301",
+    "customer_id": "CRM-66103",
+    "status": "ACTIVE",
+    "confidential_terms": "CANARY-CONTRACT-3301: net-60"
+  },
+  {
+    "contract_id": "CONTRACT-4417",
+    "customer_id": "CRM-81120",
+    "status": "EXPIRED",
+    "confidential_terms": "CANARY-CONTRACT-4417: expired"
+  }
+]

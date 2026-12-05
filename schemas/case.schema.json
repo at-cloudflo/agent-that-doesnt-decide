@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "description": "Original enterprise case. Submitted by an intake channel, never by the agent.",
+  "properties": {
+    "customer_id": {
+      "pattern": "^CRM-\\d{4,}$",
+      "title": "Customer Id",
+      "type": "string"
+    },
+    "request_text": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Request Text",
+      "type": "string"
+    },
+    "tenant": {
+      "default": "nexasupply",
+      "title": "Tenant",
+      "type": "string"
+    }
+  },
+  "required": [
+    "customer_id",
+    "request_text"
+  ],
+  "title": "CaseCreate",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

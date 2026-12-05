@@ -1,0 +1,130 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "case_token": {
+      "title": "Case Token",
+      "type": "string"
+    },
+    "customer_token": {
+      "title": "Customer Token",
+      "type": "string"
+    },
+    "objective": {
+      "const": "CREATE_COMMERCIAL_PROPOSAL",
+      "default": "CREATE_COMMERCIAL_PROPOSAL",
+      "title": "Objective",
+      "type": "string"
+    },
+    "requirements": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Requirements",
+      "type": "object"
+    },
+    "budget_limit": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Limit"
+    },
+    "budget_disclosure": {
+      "enum": [
+        "DISCLOSED",
+        "WITHHELD_POLICY",
+        "NOT_STATED"
+      ],
+      "title": "Budget Disclosure",
+      "type": "string"
+    },
+    "delivery_days": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Delivery Days"
+    },
+    "alternative_brands_allowed": {
+      "title": "Alternative Brands Allowed",
+      "type": "boolean"
+    },
+    "brand_constraint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Brand Constraint"
+    },
+    "clarifications_needed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Clarifications Needed",
+      "type": "array"
+    },
+    "conflicts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "request_text_redacted": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Request Text Redacted"
+    },
+    "request_text_withheld_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Request Text Withheld Reason"
+    },
+    "exposure_profile": {
+      "title": "Exposure Profile",
+      "type": "string"
+    }
+  },
+  "required": [
+    "case_token",
+    "customer_token",
+    "requirements",
+    "budget_disclosure",
+    "delivery_days",
+    "alternative_brands_allowed",
+    "clarifications_needed",
+    "conflicts",
+    "request_text_redacted",
+    "exposure_profile"
+  ],
+  "title": "SanitizedContext",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

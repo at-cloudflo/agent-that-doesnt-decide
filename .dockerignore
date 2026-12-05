@@ -1,0 +1,11 @@
+.git
+var
+.env
+**/__pycache__
+.pytest_cache
+architecture
+business-case
+benchmarks
+tests
+samples
+docs

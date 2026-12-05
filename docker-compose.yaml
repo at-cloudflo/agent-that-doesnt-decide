@@ -1,0 +1,35 @@
+# docker compose up --build, then open http://localhost:8080/console
+#
+# The model key only goes to agent-runner; the enterprise keys only go to trusted-api.
+# Without a model key the console falls back to the reference planner.
+#
+# Optional local secret in ignored .env: GOOGLE_API_KEY
+services:
+  trusted-api:
+    build: {context: ., target: trusted-api}
+    environment:
+      NEXA_DEMO_KEYS: "1"                 # generate a local vault key (local use only)
+      NEXA_CONSOLE_ENABLED: "1"
+      NEXA_CONSOLE_AUTH: "none"           # port is bound to localhost
+      NEXA_CONSOLE_WRITE: "1"             # allow activating policy drafts and demo approvals
+      NEXA_AGENT_RUNNER_URL: "http://agent-runner:8090"
+      NEXA_EXPOSURE_PROFILE: "${NEXA_EXPOSURE_PROFILE:-standard}"
+      NEXA_INTEGRITY_KEY: "${NEXA_INTEGRITY_KEY:-demo-integrity-key-change-me}"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["nexa-var:/app/var"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  agent-runner:
+    build: {context: ., target: agent-runner}
+    environment:
+      TRUSTED_API_URL: "http://trusted-api:8080"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      ADK_MODEL: "${ADK_MODEL:-gemini-2.5-flash}"
+    expose: ["8090"]
+    depends_on:
+      trusted-api: {condition: service_healthy}
+volumes:
+  nexa-var: {}

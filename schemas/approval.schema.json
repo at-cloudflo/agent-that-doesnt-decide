@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "comment": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Comment",
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision"
+  ],
+  "title": "ApprovalDecision",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

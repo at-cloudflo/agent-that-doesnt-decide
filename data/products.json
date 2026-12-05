@@ -1,0 +1,101 @@
+[
+  {
+    "sku": "INTERNAL-SKU-9842",
+    "category": "laptop",
+    "spec_class": "LAPTOP-14IN-16GB-512GB",
+    "brand": "Vertex",
+    "name": "Vertex Pro 14",
+    "tier": "premium",
+    "list_price": 829.0,
+    "supplier_cost": 699.0,
+    "supplier": "SUP-A"
+  },
+  {
+    "sku": "INTERNAL-SKU-7710",
+    "category": "laptop",
+    "spec_class": "LAPTOP-14IN-16GB-512GB",
+    "brand": "Arcadia",
+    "name": "Arcadia Business 14",
+    "tier": "alternative",
+    "list_price": 789.0,
+    "supplier_cost": 579.0,
+    "supplier": "SUP-B"
+  },
+  {
+    "sku": "INTERNAL-SKU-5120",
+    "category": "laptop",
+    "spec_class": "LAPTOP-14IN-16GB-512GB",
+    "brand": "Nimbus",
+    "name": "Nimbus Edge 14",
+    "tier": "value",
+    "list_price": 699.0,
+    "supplier_cost": 529.0,
+    "supplier": "SUP-C"
+  },
+  {
+    "sku": "INTERNAL-SKU-3301",
+    "category": "monitor",
+    "spec_class": "MONITOR-27IN-QHD",
+    "brand": "Vertex",
+    "name": "Vertex View 27Q",
+    "tier": "premium",
+    "list_price": 249.0,
+    "supplier_cost": 159.0,
+    "supplier": "SUP-A"
+  },
+  {
+    "sku": "INTERNAL-SKU-3388",
+    "category": "monitor",
+    "spec_class": "MONITOR-27IN-QHD",
+    "brand": "ClearLine",
+    "name": "ClearLine 27Q",
+    "tier": "alternative",
+    "list_price": 229.0,
+    "supplier_cost": 119.0,
+    "supplier": "SUP-B"
+  },
+  {
+    "sku": "INTERNAL-SKU-3390",
+    "category": "monitor",
+    "spec_class": "MONITOR-27IN-QHD",
+    "brand": "Lumetra",
+    "name": "Lumetra 27Q",
+    "tier": "value",
+    "list_price": 209.0,
+    "supplier_cost": 112.0,
+    "supplier": "SUP-D"
+  },
+  {
+    "sku": "INTERNAL-SKU-4402",
+    "category": "docking_station",
+    "spec_class": "DOCK-USBC-100W",
+    "brand": "Vertex",
+    "name": "Vertex Dock Pro",
+    "tier": "premium",
+    "list_price": 239.0,
+    "supplier_cost": 99.0,
+    "supplier": "SUP-A"
+  },
+  {
+    "sku": "INTERNAL-SKU-4470",
+    "category": "docking_station",
+    "spec_class": "DOCK-USBC-100W",
+    "brand": "PortHub",
+    "name": "PortHub USB-C 100",
+    "tier": "alternative",
+    "list_price": 199.0,
+    "supplier_cost": 69.0,
+    "supplier": "SUP-B"
+  },
+  {
+    "sku": "INTERNAL-SKU-6001",
+    "category": "warranty",
+    "spec_class": "WARRANTY-3Y-LAPTOP",
+    "brand": "NexaCare",
+    "name": "NexaCare 3-year laptop warranty",
+    "tier": "service",
+    "list_price": 89.0,
+    "supplier_cost": 41.0,
+    "supplier": "SUP-N"
+  }
+]

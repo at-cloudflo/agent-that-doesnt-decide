@@ -1,0 +1,52 @@
+{
+  "_comment": "Field-level data exposure policy. Classification -> what may cross into the LLM reasoning plane. Fictional, illustrative.",
+  "classifications": {
+    "customer_name": "PII",
+    "company_name": "PII",
+    "email": "PII",
+    "phone": "PII",
+    "billing_address": "PII",
+    "tax_id": "RESTRICTED",
+    "customer_id": "CONFIDENTIAL_IDENTIFIER",
+    "contract_id": "CONFIDENTIAL_IDENTIFIER",
+    "contract_terms": "RESTRICTED",
+    "payment_history": "RESTRICTED",
+    "customer_status": "CONFIDENTIAL",
+    "customer_tier": "CONFIDENTIAL",
+    "supplier": "CONFIDENTIAL",
+    "supplier_cost": "RESTRICTED",
+    "profit_margin": "RESTRICTED",
+    "internal_sku": "CONFIDENTIAL_IDENTIFIER",
+    "requirements": "INTERNAL",
+    "budget": "CONFIDENTIAL",
+    "delivery_days": "INTERNAL",
+    "list_price": "PUBLIC",
+    "quoted_total": "CONFIDENTIAL",
+    "inventory_quantity": "CONFIDENTIAL",
+    "approval_level": "RESTRICTED",
+    "dmn_reason_code": "RESTRICTED"
+  },
+  "profiles": {
+    "standard": {
+      "allow": ["requirements", "delivery_days", "list_price", "budget", "quoted_total"],
+      "tokenize": ["customer_id", "contract_id", "internal_sku"],
+      "derive": {"inventory_quantity": "AVAILABILITY_BAND", "profit_margin": "SAFE_REASON_CODE", "dmn_reason_code": "SAFE_REASON_CODE", "approval_level": "APPROVAL_REQUIRED_FLAG"},
+      "deny": ["customer_name", "company_name", "email", "phone", "billing_address", "tax_id", "contract_terms", "payment_history", "customer_status", "customer_tier", "supplier", "supplier_cost"]
+    },
+    "strict": {
+      "allow": ["requirements", "delivery_days", "list_price"],
+      "tokenize": ["customer_id", "contract_id", "internal_sku"],
+      "derive": {"budget": "BUDGET_FIT_FLAG", "quoted_total": "BUDGET_FIT_FLAG", "inventory_quantity": "AVAILABILITY_BAND", "profit_margin": "SAFE_REASON_CODE", "dmn_reason_code": "SAFE_REASON_CODE", "approval_level": "APPROVAL_REQUIRED_FLAG"},
+      "deny": ["customer_name", "company_name", "email", "phone", "billing_address", "tax_id", "contract_terms", "payment_history", "customer_status", "customer_tier", "supplier", "supplier_cost"]
+    }
+  },
+  "safe_reason_codes": {
+    "WITHIN_AUTO_APPROVAL_POLICY": "POLICY_SATISFIED",
+    "MARGIN_REQUIRES_FINANCE_REVIEW": "APPROVAL_REQUIRED",
+    "DISCOUNT_REQUIRES_MANAGER": "APPROVAL_REQUIRED",
+    "DISCOUNT_REQUIRES_DIRECTOR": "APPROVAL_REQUIRED",
+    "MINIMUM_MARGIN_NOT_MET": "COMMERCIAL_CONSTRAINT_NOT_MET",
+    "INVALID_DISCOUNT_REQUEST": "REQUEST_OUTSIDE_POLICY_RANGE",
+    "CUSTOMER_NOT_ELIGIBLE": "CASE_REQUIRES_HUMAN_REVIEW"
+  }
+}

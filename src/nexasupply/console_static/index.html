@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>NexaSupply decision console</title>
+<style>
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url("/console/fonts/InterTight-Variable-latin.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("/console/fonts/JetBrainsMono-Variable-latin.woff2") format("woff2")}
+:root{
+  --ink:#0A0A0A; --text:#3A3A3A; --muted:#6E6E6E; --faint:#A3A3A0; --hair:#E2E2DE; --wash:#F5F5F2; --bg:#FFFFFF; --red:#E63312;
+  --sans:"Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gap:24px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px var(--sans);font-variant-numeric:tabular-nums}
+.page{max-width:1312px;margin:0 auto;padding:40px 56px 120px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main:focus{outline:none}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
+
+/* header */
+header.top{border-top:6px solid var(--ink);padding-top:12px;align-items:baseline;row-gap:8px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;font-weight:500}
+nav.tabs button{all:unset;cursor:pointer;color:var(--muted);padding:2px 0;border-bottom:2px solid transparent}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+nav.tabs .sep{width:1px;background:var(--hair);margin:0 2px}
+nav.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.env{text-align:right;font-size:13px;font-weight:600}
+.env .live{display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--ink);vertical-align:1px}
+.env.prod .live{background:var(--red)}
+.env small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+
+/* type */
+.kicker{font-size:13px;font-weight:600;line-height:18px}
+h1{margin:0;font-size:56px;line-height:56px;font-weight:800;letter-spacing:-.04em}
+h2{margin:0;font-size:28px;line-height:32px;font-weight:800;letter-spacing:-.03em}
+h3{margin:0 0 4px;font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.01em}
+.lede{margin:0;font-size:15px;line-height:22px;color:var(--text);max-width:62ch}
+.label{font-size:12px;font-weight:600;line-height:16px;display:block}
+.muted{color:var(--muted)}
+.small{font-size:12px;line-height:16px}
+.mono{font-family:var(--mono);font-size:13px;line-height:20px}
+p{margin:0}
+.intro{margin:36px 0 40px;align-items:end;row-gap:16px}
+.intro .s7{display:flex;flex-direction:column;gap:8px}
+.section{margin-top:48px}
+.section>.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:6px solid var(--ink);padding-top:12px;margin-bottom:20px;flex-wrap:wrap}
+
+/* rules */
+.r1{border-top:1px solid var(--ink);padding-top:12px}
+.r6{border-top:6px solid var(--ink);padding-top:12px}
+.rred{border-top:6px solid var(--red);padding-top:12px}
+.boundary{display:flex;justify-content:center}
+.boundary span{width:8px;background:var(--red)}
+
+/* outcome marks: shape and colour both carry meaning */
+.mark{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.mark::before{content:"";width:10px;height:10px;flex:none;box-sizing:border-box}
+.mark.ok::before{background:var(--ink)}
+.mark.wait::before{border:2px solid var(--ink)}
+.mark.no{color:var(--red)}.mark.no::before{background:var(--red)}
+.mark.n{color:var(--muted)}.mark.n::before{border:2px solid var(--faint);border-radius:50%}
+
+/* big numbers */
+.huge{font-size:128px;line-height:112px;font-weight:800;letter-spacing:-.06em;margin-top:10px}
+.big{font-size:64px;line-height:60px;font-weight:800;letter-spacing:-.05em}
+.mid{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.03em}
+
+/* two views */
+.views{row-gap:28px}
+.views .agent{display:flex;flex-direction:column;gap:14px}
+.views .agent .mono{color:var(--text);overflow-wrap:anywhere}
+.views .ent{display:flex;flex-direction:column;gap:6px;min-width:0}
+.views .ent .sentence{font-size:18px;line-height:26px;font-weight:500}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px var(--gap);margin-top:40px}
+.step{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--ink);padding-top:10px;min-width:0}
+.step.key{border-top:6px solid var(--ink);padding-top:5px}
+.step.keyno{border-top:6px solid var(--red);padding-top:5px}
+.step .n{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.03em}
+.step code{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+
+/* lists and tables */
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:0 12px 8px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top;overflow-wrap:anywhere}
+td.num,th.num{text-align:right;white-space:nowrap;overflow-wrap:normal}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--wash)}
+.rows>*{border-top:1px solid var(--hair);padding:12px 0}
+.rows>*:first-child{border-top:1px solid var(--ink)}
+
+/* controls */
+button.btn{font:600 13px/18px var(--sans);padding:10px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;border-radius:0}
+button.btn.alt{background:#fff;color:var(--ink)}
+button.btn.red{background:var(--red);border-color:var(--red)}
+button.btn:disabled{opacity:.35;cursor:not-allowed}
+button.link{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+button.link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+label.label{margin-bottom:6px}
+input,select,textarea{font:14px/20px var(--sans);color:var(--ink);background:#fff;border:1px solid #BDBDB8;border-radius:0;padding:9px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+textarea{min-height:132px;resize:vertical}
+.form{row-gap:20px;align-items:end}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* states */
+.loading{display:flex;flex-direction:column;gap:10px;margin:40px 0;color:var(--muted)}
+.loading .bar{height:2px;background:var(--hair);overflow:hidden;max-width:320px}
+.loading .bar i{display:block;height:100%;width:30%;background:var(--ink);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.loading .bar i{animation:none;width:100%}}
+.error{border-top:6px solid var(--red);padding-top:12px;margin:24px 0;max-width:720px}
+.error h3{color:var(--red)}
+.empty{border-top:1px solid var(--ink);padding-top:16px;margin-top:24px;max-width:640px}
+.notice{background:var(--wash);padding:12px 14px;font-size:13px;color:var(--text);max-width:720px}
+
+/* replay */
+.replay{align-items:start}
+.caselist{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.caselist button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 0;border-top:1px solid var(--hair)}
+.caselist button:first-child{border-top:1px solid var(--ink)}
+.caselist button[aria-selected=true] .cid{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.caselist button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.caselist .cid{font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.caselist .cs{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptabs{display:flex;gap:0;border-bottom:1px solid var(--ink);margin:40px 0 28px;overflow-x:auto}
+.ptabs button{all:unset;cursor:pointer;padding:10px 18px 10px 0;margin-right:18px;border-bottom:4px solid transparent;display:flex;gap:10px;align-items:baseline;white-space:nowrap}
+.ptabs button b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.ptabs button[aria-selected=true]{border-bottom-color:var(--ink)}
+.ptabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{font:12px/18px var(--mono);background:var(--wash);color:var(--ink);padding:12px 14px;margin:8px 0 0;overflow:auto;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere}
+.audit li{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;padding:10px 0;border-top:1px solid var(--hair)}
+.audit{list-style:none;margin:0;padding:0}
+.audit li:first-child{border-top:1px solid var(--ink)}
+.audit .ev{font-family:var(--mono);font-size:13px;font-weight:600}
+.audit .dt{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+
+/* policy */
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px var(--gap)}
+.map button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ink);padding-top:10px}
+.map button:hover .t{text-decoration:underline}
+.map button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.map .t{font-weight:700}
+.cell{font:13px/18px var(--mono);border:1px solid #BDBDB8;padding:5px 7px;min-width:84px}
+.cell.changed{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.plain{display:block;font-size:12px;line-height:16px;color:var(--muted);margin-top:4px}
+td.then{font-weight:600}
+.draftbar{position:sticky;bottom:16px;background:var(--ink);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:32px;z-index:5}
+.draftbar input{width:auto;background:#fff;padding:7px 9px}
+.draftbar .btn{background:#fff;color:var(--ink);border-color:#fff}
+.draftbar .btn.alt{background:transparent;color:#fff;border-color:#6E6E6E}
+.draftbar .grow{flex:1}
+.draftbar[hidden]{display:none}
+
+/* runs */
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{border-top:1px solid var(--hair)}
+.timeline li:first-child{border-top:1px solid var(--ink)}
+.timeline details summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0}
+.timeline summary::-webkit-details-marker{display:none}
+.timeline .i{font-weight:800;font-size:18px;letter-spacing:-.02em}
+.timeline .tool{font-family:var(--mono);font-size:13px;font-weight:600;margin-right:10px}
+.timeline details[open] summary .tool{text-decoration:underline}
+.timeline .ms{font-size:12px;color:var(--muted);white-space:nowrap}
+.timeline pre{margin:0 0 12px 56px}
+
+@media (max-width:980px){
+  .page{padding:24px 20px 100px}
+  .grid>*{grid-column:span 12}
+  .env{text-align:left}
+  h1{font-size:40px;line-height:42px}
+  .huge{font-size:84px;line-height:76px}
+  .big{font-size:48px;line-height:46px}
+  .steps,.map{grid-template-columns:minmax(0,1fr)}
+  .boundary{justify-content:flex-start;margin:8px 0}
+  .boundary span{width:100%;height:6px}
+  .caselist{position:static;max-height:280px;margin-bottom:32px;border-bottom:1px solid var(--ink)}
+  .audit li{grid-template-columns:1fr}
+  table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top grid">
+    <div class="brand s3">NexaSupply<small>Decision console</small></div>
+    <nav class="tabs s6" id="tabs" aria-label="Sections"></nav>
+    <div class="env s3" id="env"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script>
+"use strict";
+// All dynamic values go in through textContent: customer requests can contain hostile text.
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})){
+    if (v === false || v == null) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  A(el, kids);
+  return el;
+}
+const flat = kids => [kids].flat(Infinity).filter(k => k != null && k !== false).map(k => k.nodeType ? k : document.createTextNode(String(k)));
+function R(el, ...kids){ el.replaceChildren(...flat(kids)); }
+function A(el, ...kids){ el.append(...flat(kids)); }
+
+const S = {tab: "overview", meta: null, model: null, edits: {}, key: "", caseId: null, propId: null, runs: []};
+const main = document.getElementById("main");
+const money = v => v == null ? "not shown" : "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = v => Number(v).toFixed(2) + "%";
+const show = v => v === true ? "true" : v === false ? "false" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(4))) : String(v);
+const pad = n => String(n).padStart(2, "0");
+const pretty = o => JSON.stringify(o, null, 2);
+const clock = t => new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const ago = s => s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d";
+const LEVEL = {FINANCE: "Finance", MANAGER: "Manager", DIRECTOR: "Director"};
+
+async function api(path, body){
+  const opt = {method: body ? "POST" : "GET", headers: {}};
+  if (body){ opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  if (S.key) opt.headers["Authorization"] = "Bearer " + S.key;
+  const r = await fetch("/console/api" + path, opt);
+  if (r.status === 403 && path === "/meta") throw Object.assign(new Error("key"), {needKey: true});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(explainError(data.error || data.detail || ("HTTP " + r.status)));
+  return data;
+}
+function explainError(code){
+  return ({
+    CONSOLE_READ_ONLY: "This console is read-only. Changes go through the release process.",
+    AGENT_RUNNER_NOT_CONFIGURED: "No agent service is configured. Set NEXA_AGENT_RUNNER_URL.",
+    APPROVAL_MISSING: "A required approval is missing.",
+    DECISION_STALE: "The decision is out of date. Evaluate the proposal again.",
+    MODEL_VERSION_MISMATCH: "The proposal was evaluated under an older policy version. Evaluate it again.",
+    FACTS_CHANGED: "Prices or stock changed since the decision. Evaluate the proposal again.",
+    FORBIDDEN: "Not allowed with this key."
+  })[code] || code;
+}
+function loading(text){ return h("div", {class: "loading", role: "status"}, h("span", {}, text), h("div", {class: "bar"}, h("i"))); }
+function failure(title, e){ return h("div", {class: "error", role: "alert"}, h("h3", {}, title), h("p", {}, e.message || String(e))); }
+const mark = (text, tone) => h("span", {class: "mark " + tone}, text);
+
+// Plain words for internal codes.
+const OUTCOME = {
+  FINALIZED: ["Issued.", "ok", "A permitted proposal was found and the quotation was issued."],
+  AWAITING_APPROVAL: ["Waiting for approval.", "wait", "The best permitted proposal needs a person to approve it. Nothing is issued until they do."],
+  APPROVED: ["Approved.", "ok", "Approved, not issued yet."],
+  ESCALATED: ["Escalated.", "wait", "Handed to a person."],
+  ESCALATED_CLARIFICATION: ["Escalated.", "wait", "The request is missing something a quotation needs, so it went to a person."],
+  ESCALATED_HUMAN_REVIEW: ["Escalated.", "wait", "The policy asked for a person to review this case."],
+  ESCALATED_NO_FEASIBLE: ["Escalated.", "wait", "No configuration meets both the customer's limits and the policy."],
+  OPEN: ["Open.", "n", "Nothing has been issued or escalated."],
+  NO_TERMINAL_ACTION: ["Stopped.", "no", "The agent finished without issuing or escalating."],
+  ERROR: ["Failed.", "no", "The run did not complete."]
+};
+const outcome = code => OUTCOME[code] || [code + ".", "n", ""];
+const STATE_MARK = {FINALIZED: ["Issued", "ok"], EXECUTED: ["Issued", "ok"], APPROVED: ["Approved", "ok"], PENDING_APPROVAL: ["Needs approval", "wait"],
+  REJECTED: ["Rejected", "no"], SUPERSEDED: ["Superseded", "n"], REGISTERED: ["Registered", "n"], EVALUATED: ["Evaluated", "n"]};
+const stateMark = s => { const [t, k] = STATE_MARK[s] || [s.toLowerCase(), "n"]; return mark(t, k); };
+const CASE_MARK = {FINALIZED: ["Issued", "ok"], AWAITING_APPROVAL: ["Needs approval", "wait"], APPROVED: ["Approved", "ok"], ESCALATED: ["Escalated", "wait"], OPEN: ["Open", "n"]};
+const caseMark = s => { const [t, k] = CASE_MARK[s] || [s, "n"]; return mark(t, k); };
+function decisionLabel(d){
+  if (d.status === "REJECTED") return ["Rejected.", "no"];
+  if (d.status === "APPROVED") return ["Approved.", "ok"];
+  return ["Needs " + (LEVEL[d.approval_level] || "").toLowerCase() + " approval.", "wait"];
+}
+function marginSentence(reason, discount){
+  return ({
+    WITHIN_AUTO_APPROVAL_POLICY: "margin, above the 20% needed for automatic approval.",
+    MINIMUM_MARGIN_NOT_MET: "margin, against a 10% minimum.",
+    MARGIN_REQUIRES_FINANCE_REVIEW: "margin, between 10% and 20%: finance must approve.",
+    DISCOUNT_REQUIRES_MANAGER: "margin, but a " + discount + "% discount needs a manager.",
+    DISCOUNT_REQUIRES_DIRECTOR: "margin, but a " + discount + "% discount needs a director.",
+    INVALID_DISCOUNT_REQUEST: "margin. The requested discount is outside 0 to 30%.",
+    CUSTOMER_NOT_ELIGIBLE: "margin. The customer or contract is not eligible."
+  })[reason] || "margin.";
+}
+const FIT = {EXCEEDS_BUDGET: "over the customer's budget", INSUFFICIENT_STOCK: "not enough stock", DEADLINE_NOT_MET: "cannot arrive by the deadline"};
+function fitProblems(fit){ return Object.values(fit || {}).filter(v => FIT[v]).map(v => FIT[v]); }
+
+// shell
+const TABS = [["overview", "Overview"], ["approvals", "Approvals"], ["replay", "Replay"], ["policy", "Policy"], null, ["order", "Check an order"], ["agent", "Run the agent"]];
+function renderShell(){
+  const m = S.meta, prod = m.env === "production";
+  const tabs = TABS.filter(t => !(prod && t && t[0] === "agent"));
+  R(document.getElementById("tabs"), tabs.map(t => t ? h("button", {"data-tab": t[0], "aria-current": t[0] === S.tab ? "page" : null, onclick: () => go(t[0])}, t[1]) : h("span", {class: "sep", "aria-hidden": "true"})));
+  const envName = {local: "Local test", staging: "Staging", production: "Production"}[m.env] || m.env;
+  const r = m.agent_runner;
+  const agent = !r.configured ? "No agent service" : !r.reachable ? "Agent unreachable" : r.llm_configured ? "Agent: " + r.model : "Agent: reference planner";
+  const envEl = document.getElementById("env");
+  envEl.className = "env s3" + (prod ? " prod" : "");
+  R(envEl, h("span", {class: "live", "aria-hidden": "true"}), envName + " · v" + m.model.version, h("small", {}, agent + (m.write_enabled ? " · changes allowed" : " · read-only")));
+}
+function go(tab, opts){
+  S.tab = tab;
+  if (location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
+  Object.assign(S, opts || {});
+  renderShell();
+  R(main);
+  ({overview: viewOverview, approvals: viewApprovals, replay: viewReplay, policy: viewPolicy, order: viewOrder, agent: viewAgent})[tab]();
+  main.focus({preventScroll: true}); window.scrollTo(0, 0);
+}
+function intro(kicker, title, lede, side){
+  return h("div", {class: "grid intro"},
+    h("div", {class: "s7"}, kicker ? h("span", {class: "kicker"}, kicker) : null, h("h1", {}, title)),
+    h("div", {class: "s5"}, lede ? h("p", {class: "lede"}, lede) : null, side || null));
+}
+async function start(){
+  try { S.meta = await api("/meta"); }
+  catch (e){
+    if (!e.needKey){ R(main, failure("The console could not start.", e)); return; }
+    const inp = h("input", {type: "password", id: "k", autocomplete: "off"});
+    R(main, intro("Restricted", "Operator key.", "This console shows internal facts, costs and margins. Enter the key configured as NEXA_CONSOLE_KEY."),
+      h("div", {class: "grid form"}, h("div", {class: "s4"}, h("label", {class: "label", for: "k"}, "Operator key"), inp),
+        h("div", {class: "s3"}, h("button", {class: "btn", onclick: () => { S.key = inp.value; start(); }}, "Open console"))));
+    inp.focus();
+    return;
+  }
+  const want = location.hash.slice(1);
+  go(TABS.some(t => t && t[0] === want) ? want : S.tab);
+}
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (S.meta && t && t !== S.tab && TABS.some(x => x && x[0] === t)) go(t); });
+
+// overview
+async function viewOverview(){
+  A(main, intro("NexaSupply · fictional distributor · synthetic data", "Overview.",
+    "The agent proposes. The policy decides. The execution service enforces. This console is the trusted side: everything the agent never sees."), loading("Loading cases"));
+  let cases, appr, chain;
+  try { [cases, appr, chain] = await Promise.all([api("/cases"), api("/approvals"), api("/audit/verify")]); }
+  catch (e){ main.lastChild.replaceWith(failure("Could not load the overview.", e)); return; }
+  const list = cases.cases, n = s => list.filter(c => c.status === s).length;
+  const pending = appr.approvals.filter(a => a.state === "PENDING_APPROVAL").length;
+  const stat = (num, label, sub, onclick) => h("div", {class: "s3 r1"}, h("div", {class: "big"}, num), h("div", {style: "margin-top:8px;font-weight:600"}, label),
+    sub ? h("div", {class: "small muted", style: "margin-top:2px"}, sub) : null, onclick ? h("button", {class: "link small", style: "margin-top:8px", onclick}, "Open") : null);
+  const r = S.meta.agent_runner;
+  main.lastChild.replaceWith(h("div", {},
+    h("div", {class: "grid", style: "row-gap:28px"},
+      stat(list.length, "Cases", list.length === 100 ? "most recent 100" : "in this environment"),
+      stat(n("FINALIZED"), "Issued", "quotations sent to customers"),
+      stat(pending, "Waiting for approval", pending ? "oldest " + ago(Math.max(...appr.approvals.map(a => a.waiting_seconds))) : "nothing waiting", pending ? () => go("approvals") : null),
+      stat(n("ESCALATED"), "Escalated", "handed to a person")),
+    h("div", {class: "grid section", style: "row-gap:28px"},
+      h("div", {class: "s4 r6"}, h("span", {class: "label"}, "Policy"), h("div", {class: "mid", style: "margin-top:8px"}, "v" + S.meta.model.version),
+        h("p", {class: "small muted", style: "margin-top:6px"}, "Nine decision tables, run on " + S.meta.model.engine + "."), h("button", {class: "link small", style: "margin-top:8px", onclick: () => go("policy")}, "Read the policy")),
+      h("div", {class: "s4 r6"}, h("span", {class: "label"}, "Agent"), h("div", {class: "mid", style: "margin-top:8px"}, !r.reachable ? "Offline" : r.llm_configured ? "LLM" : "Planner"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, !r.configured ? "No agent service configured." : !r.reachable ? "The agent service is not answering." : r.llm_configured ? "Model " + r.model + "." : "No model key: a deterministic reference planner stands in.")),
+      h("div", {class: chain.chain_valid ? "s4 r6" : "s4 rred"}, h("span", {class: "label"}, "Audit log"), h("div", {class: "mid", style: "margin-top:8px" + (chain.chain_valid ? "" : ";color:var(--red)")}, chain.chain_valid ? "Intact" : "Broken"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, chain.events + " events, each hashed onto the one before."))),
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Recent cases"), S.meta.env !== "production" ? h("button", {class: "link", onclick: () => go("agent")}, "Run the agent") : null),
+      list.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Case"), h("th", {}, "Customer"), h("th", {}, "Request"), h("th", {}, "Status"), h("th", {class: "num"}, "Received"))),
+        h("tbody", {}, list.slice(0, 12).map(c => h("tr", {class: "click", tabindex: "0", onclick: () => go("replay", {caseId: c.case_id, propId: null}), onkeydown: e => { if (e.key === "Enter") go("replay", {caseId: c.case_id, propId: null}); }},
+          h("td", {class: "mono", style: "white-space:nowrap"}, c.case_id), h("td", {}, c.company_name), h("td", {class: "muted"}, c.request.slice(0, 90) + (c.request.length > 90 ? "…" : "")), h("td", {}, caseMark(c.status)), h("td", {class: "num muted"}, clock(c.created_at))))))
+        : h("div", {class: "empty"}, h("h3", {}, "No cases yet."), h("p", {class: "muted"}, "Send a customer request to the agent to create the first one."))),
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "How a quotation is decided")),
+      h("div", {class: "grid", style: "row-gap:24px"},
+        [["01", "The agent proposes", "It reads a sanitized request and picks products, quantities and a discount to ask for. It never sees who the customer is, what anything costs, or the margin."],
+         ["02", "The policy decides", "Trusted services look up the real facts. Nine decision tables owned by finance decide: approved, needs approval, or rejected. Same facts and version, same answer."],
+         ["03", "Execution enforces", "Before anything is issued, a separate service checks integrity, policy version, approvals and current prices and stock again."]].map(([n, t, d]) =>
+          h("div", {class: "s4 r1"}, h("div", {class: "mid"}, n), h("h3", {style: "margin-top:8px"}, t), h("p", {class: "muted"}, d)))))));
+}
+
+// approvals
+async function viewApprovals(){
+  A(main, intro("Human decisions", "Approvals.", "Quotations the policy will not approve on its own. Nothing is issued until the right person decides, and the execution service checks again before it is."), loading("Loading the queue"));
+  let data;
+  try { data = await api("/approvals"); } catch (e){ main.lastChild.replaceWith(failure("Could not load approvals.", e)); return; }
+  const items = data.approvals, w = S.meta.write_enabled;
+  const box = h("div", {});
+  main.lastChild.replaceWith(box);
+  if (!items.length){
+    R(box, h("div", {class: "grid"}, h("div", {class: "s4 r6"}, h("div", {class: "big"}, "0"), h("p", {style: "margin-top:8px;font-weight:600"}, "Nothing is waiting.")),
+      h("p", {class: "s8 lede", style: "align-self:end"}, "When the agent's best proposal falls in a finance, manager or director band, it appears here.")));
+    return;
+  }
+  if (!w) A(box, h("p", {class: "notice", style: "margin-bottom:24px"}, "Read-only. In production, approvers decide through the approvals API with their own identity."));
+  A(box, items.map(a => approvalRow(a, w)));
+}
+function approvalRow(a, w){
+  const out = h("div", {class: "s12", "aria-live": "polite"});
+  async function act(path, body, okText){
+    out.replaceChildren(loading("Working"));
+    try { const r = await api(path, body || {}); R(out, h("p", {class: "notice"}, okText(r))); setTimeout(() => go("approvals"), 900); }
+    catch (e){ R(out, failure("That did not go through.", e)); }
+  }
+  const waiting = a.state === "PENDING_APPROVAL";
+  return h("div", {class: "grid section", style: "margin-top:32px;row-gap:16px"},
+    h("div", {class: "s5 r6"}, h("span", {class: "kicker"}, a.case_id + " — " + a.company_name + " — " + a.proposal_id),
+      h("h2", {style: "margin-top:10px"}, waiting ? LEVEL[a.approval_level] + " approval" : "Approved, not issued"),
+      h("p", {class: "muted", style: "margin-top:6px"}, a.items.map(i => i.quantity + " × " + i.name).join(", ") + ". Asks for " + a.requested_discount_percent + "% discount.")),
+    h("div", {class: "s4 r6"}, h("span", {class: "label"}, "Margin · internal"), h("div", {class: "big", style: "margin-top:8px"}, pct(a.margin_percent)),
+      h("p", {class: "small muted", style: "margin-top:6px"}, "Price " + money(a.selling_price) + " · policy v" + a.model_version)),
+    h("div", {class: "s3 r6", style: "display:flex;flex-direction:column;gap:12px"}, h("span", {class: "label"}, waiting ? "Waiting " + ago(a.waiting_seconds) : "Approved by " + (a.approvals.map(x => x.approver).join(", ") || "policy")),
+      waiting && w ? h("div", {class: "actions"}, h("button", {class: "btn", onclick: () => act("/proposals/" + a.proposal_id + "/approvals", {decision: "APPROVE"}, () => "Approved. It can now be issued.")}, "Approve"),
+        h("button", {class: "btn alt", onclick: () => act("/proposals/" + a.proposal_id + "/approvals", {decision: "REJECT"}, () => "Rejected.")}, "Reject")) : null,
+      !waiting && w ? h("button", {class: "btn", onclick: () => act("/proposals/" + a.proposal_id + "/finalize", null, () => "Issued. Integrity, policy version, approvals, prices and stock were all checked first.")}, "Issue quotation") : null,
+      h("button", {class: "link small", style: "align-self:flex-start", onclick: () => go("replay", {caseId: a.case_id, propId: a.proposal_id})}, "Why it needs approval")),
+    out);
+}
+
+// decision composition, shared by replay and order checks
+function twoViews(agentLines, d, discount, extra){
+  return h("div", {class: "grid views"},
+    h("div", {class: "s4 r1 agent"}, h("span", {class: "label"}, "Agent was told"), h("div", {class: "mono"}, agentLines.map((l, i) => [i ? h("br") : null, l]))),
+    h("div", {class: "s1 boundary"}, h("span", {role: "img", "aria-label": "Trust boundary"})),
+    h("div", {class: "s7 r6 ent"}, h("span", {class: "label"}, "Enterprise recorded · internal"),
+      h("div", {class: "huge"}, pct(d.margin_percent)),
+      h("div", {class: "sentence"}, marginSentence(d.internal_reason || d.reason_code, discount)),
+      h("div", {class: "small muted"}, extra)));
+}
+const CODE = {WITHIN_AUTO_APPROVAL_POLICY: "within automatic approval", MINIMUM_MARGIN_NOT_MET: "minimum margin not met", MARGIN_REQUIRES_FINANCE_REVIEW: "finance review",
+  DISCOUNT_REQUIRES_MANAGER: "manager approval", DISCOUNT_REQUIRES_DIRECTOR: "director approval", INVALID_DISCOUNT_REQUEST: "invalid discount request",
+  CUSTOMER_NOT_ELIGIBLE: "customer not eligible", APPROVED: "approved", REJECTED: "rejected", PENDING_APPROVAL: "needs approval",
+  NONE: "nobody", FINANCE: "finance", MANAGER: "manager", DIRECTOR: "director", NOT_APPLICABLE: "not applicable"};
+function fmt(label, v){
+  if (typeof v === "string") return CODE[v] || v;
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (/Total$|Price$/.test(label) && label !== "Total Units") return money(v);
+  if (/Margin$/.test(label)) return pct(v);
+  if (/Discount$/.test(label)) return show(v) + "%";
+  return show(v);
+}
+function stepsView(steps, d){
+  if (!steps || !steps.length) return h("p", {class: "notice", style: "margin-top:32px"}, "The policy version that made this decision is not available, so the rule trace cannot be rebuilt.");
+  return h("div", {class: "steps", "aria-label": "Policy steps"}, steps.map((s, i) => {
+    const key = s.decision === "Authorization Outcome";
+    const conds = s.conditions.filter(c => !/^(at least|above) 0$/.test(c.plain) && c.plain !== "any value")
+      .map(c => c.from === "decision" && typeof c.actual === "string" ? c.label.toLowerCase() + " is " + fmt(c.label, c.actual) : c.label.toLowerCase() + " " + fmt(c.label, c.actual) + " is " + c.plain);
+    return h("div", {class: "step" + (key ? (d && d.status === "REJECTED" ? " keyno" : " key") : "")},
+      h("span", {class: "n"}, pad(i + 1)),
+      h("span", {}, s.decision + ": ", h("b", {}, fmt(s.decision, s.result)), conds.length ? ", because " + conds.join(" and ") + "." : "."),
+      /[\*\/]/.test(s.expression) ? h("code", {}, s.expression) : null,
+      h("span", {class: "small muted"}, s.decision + ", rule " + s.rule_number + " of " + s.rule_count));
+  }));
+}
+function factsView(facts, lines){
+  return h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Facts"), h("span", {class: "small muted"}, "looked up inside the boundary; nothing from the agent")),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Fact"), h("th", {class: "num"}, "Value"), h("th", {}, "Source"))),
+      h("tbody", {}, facts.map(f => h("tr", {}, h("td", {}, f.name), h("td", {class: "num"}, /Total$/.test(f.name) && f.name !== "Total Units" ? money(f.value) : show(f.value)), h("td", {class: "muted"}, f.source))))),
+    lines && lines.length ? h("p", {class: "small muted", style: "margin-top:10px"}, "Items: " + lines.map(l => l.quantity + " × " + l.name).join(", ") + ".") : null);
+}
+
+// replay
+async function viewReplay(){
+  A(main, intro("Facts, rules, audit trail", "Replay.", "Every case keeps what the agent was sent, what it proposed, the facts each decision used, the rule that fired and who acted. Any decision can be run again."), loading("Loading cases"));
+  let list;
+  try { list = (await api("/cases")).cases; } catch (e){ main.lastChild.replaceWith(failure("Could not load cases.", e)); return; }
+  if (!list.length){
+    main.lastChild.replaceWith(h("div", {class: "empty"}, h("h3", {}, "No cases yet."), h("p", {class: "muted"}, "Run the agent or submit a request through intake, then come back here."),
+      S.meta.env !== "production" ? h("button", {class: "btn", style: "margin-top:14px", onclick: () => go("agent")}, "Run the agent") : null));
+    return;
+  }
+  const detail = h("div", {class: "s9", "aria-live": "polite"});
+  const nav = h("div", {class: "s3 caselist", role: "listbox", "aria-label": "Cases"}, list.map(c =>
+    h("button", {role: "option", "data-id": c.case_id, "aria-selected": "false", onclick: () => { S.propId = null; openCase(c.case_id, detail); }},
+      h("span", {class: "cid"}, h("span", {class: "mono", style: "font-weight:700"}, c.case_id), caseMark(c.status)), h("span", {class: "cs"}, c.company_name + ": " + c.request))));
+  main.lastChild.replaceWith(h("div", {class: "grid replay"}, nav, detail));
+  openCase(S.caseId && list.some(c => c.case_id === S.caseId) ? S.caseId : list[0].case_id, detail);
+}
+async function openCase(id, detail){
+  S.caseId = id;
+  document.querySelectorAll(".caselist button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+  R(detail, loading("Loading " + id));
+  let c;
+  try { c = await api("/cases/" + id); } catch (e){ R(detail, failure("Could not load the case.", e)); return; }
+  const status = c.documents.length ? "FINALIZED" : c.escalations.length ? "ESCALATED" : c.proposals.some(p => p.state === "PENDING_APPROVAL") ? "AWAITING_APPROVAL" : c.proposals.some(p => p.state === "APPROVED") ? "APPROVED" : "OPEN";
+  const [word, tone, sentence] = outcome(status);
+  const ctx = c.agent_context || {};
+  const props = c.proposals.filter(p => p.evaluation_id);
+  const letters = new Map(props.map((p, i) => [p.proposal_id, String.fromCharCode(65 + i)]));
+  const propBox = h("div", {});
+  R(detail,
+    h("div", {class: "grid", style: "align-items:end;row-gap:16px"},
+      h("div", {class: "s7", style: "display:flex;flex-direction:column;gap:8px"}, h("span", {class: "kicker"}, c.case_id + " — " + c.customer.company_name),
+        h("h1", {style: tone === "no" ? "color:var(--red)" : ""}, word)),
+      h("p", {class: "s5 lede"}, sentence + " " + props.length + (props.length === 1 ? " proposal was" : " proposals were") + " evaluated.")),
+    h("div", {class: "grid views", style: "margin-top:36px"},
+      h("div", {class: "s5 r6"}, h("span", {class: "label"}, "Received · internal"),
+        h("p", {style: "margin-top:12px;font-weight:600"}, c.customer.company_name + ", " + c.customer.tier + ", contract " + c.customer.contract_status),
+        h("p", {class: "lede", style: "margin-top:8px;white-space:pre-wrap"}, c.original_request),
+        c.intake.pii_findings && c.intake.pii_findings.length ? h("p", {class: "small muted", style: "margin-top:10px"}, "Removed before the agent saw it: " + c.intake.pii_findings.join(", ") + ".") : null,
+        c.intake.injection_suspected ? h("p", {class: "small", style: "margin-top:6px;color:var(--red)"}, "Instruction-like text was found and withheld from the agent.") : null),
+      h("div", {class: "s1 boundary"}, h("span", {role: "img", "aria-label": "Trust boundary"})),
+      h("div", {class: "s6 r1"}, h("span", {class: "label"}, "The agent received"),
+        h("div", {class: "mono", style: "margin-top:12px;color:var(--text)"},
+          [["case", ctx.case_token], ["customer", ctx.customer_token], ["laptops", (ctx.requirements || {}).laptops], ["monitors", (ctx.requirements || {}).monitors], ["docking stations", (ctx.requirements || {}).docking_stations],
+           ["budget", ctx.budget_limit], ["delivery days", ctx.delivery_days], ["alternative brands", ctx.alternative_brands_allowed], ["missing", (ctx.clarifications_needed || []).join(", ") || "nothing"]]
+            .filter(([k, v]) => v !== undefined && v !== null).map(([k, v]) => h("div", {style: "overflow-wrap:anywhere"}, h("span", {class: "muted"}, k + "  "), show(v)))),
+        h("details", {style: "margin-top:10px"}, h("summary", {class: "small", style: "cursor:pointer"}, "Full context as sent"), h("pre", {}, pretty(ctx))))),
+    props.length ? h("div", {class: "ptabs", role: "tablist", "aria-label": "Proposals"}, props.map(p =>
+      h("button", {role: "tab", "data-p": p.proposal_id, "aria-selected": "false", onclick: () => openProposal(c, p, letters, propBox)}, h("b", {}, letters.get(p.proposal_id)), stateMark(p.state)))) : null,
+    propBox,
+    c.escalations.length ? h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Escalated")), c.escalations.map(e => h("p", {class: "lede"}, e.reason + " ", h("span", {class: "small muted"}, "by " + e.raised_by + " at " + clock(e.at))))) : null,
+    c.documents.length ? h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Issued")), c.documents.map(d => h("p", {}, h("span", {class: "mono"}, d.document_id + " for " + d.proposal_id + "  "), h("button", {class: "link", onclick: () => openDoc(d.document_id)}, "View the quotation the customer receives")))) : null,
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Audit trail"), h("span", {class: "small muted"}, c.audit.length + " events, plus " + c.token_resolutions + " logged token resolutions")),
+      h("ol", {class: "audit"}, c.audit.map(e => {
+        const detailText = Object.entries(e.detail).filter(([k, v]) => typeof v !== "object").map(([k, v]) => k + "=" + v).join("  ");
+        return h("li", {}, h("span", {class: "mono muted"}, clock(e.at)), h("div", {}, h("span", {class: "ev"}, e.event), h("span", {class: "small muted"}, "  " + e.actor), detailText ? h("div", {class: "dt"}, detailText) : null));
+      }))));
+  const pick = props.find(p => p.proposal_id === S.propId) || props.find(p => ["FINALIZED", "APPROVED", "PENDING_APPROVAL"].includes(p.state)) || props[props.length - 1];
+  if (pick) openProposal(c, pick, letters, propBox);
+}
+async function openProposal(c, p, letters, box){
+  S.propId = p.proposal_id;
+  document.querySelectorAll(".ptabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === p.proposal_id)));
+  R(box, loading("Running the decision again"));
+  let e;
+  try { e = await api("/evaluations/" + p.evaluation_id); } catch (err){ R(box, failure("Could not replay this decision.", err)); return; }
+  const d = e.decision, a = e.agent_saw, problems = fitProblems(d.customer_fit);
+  const word = problems.length ? ["Rejected.", "no"] : decisionLabel({status: d.proposal_status === "REJECTED" ? "REJECTED" : d.status, approval_level: d.approval_level});
+  const policyWord = decisionLabel(d)[0].replace(".", "").toLowerCase();
+  const lede = p.items.map(i => i.quantity + " × " + i.name).join(", ") + " at a " + p.requested_discount_percent + "% discount. " +
+    (problems.length ? "It is " + problems.join(" and ") + (d.status === "REJECTED" ? ", and the policy refused it too." : "; the policy alone would have said " + policyWord + ".") :
+     d.status === "REJECTED" ? "The policy refused it." : d.status === "APPROVED" ? "The policy approved it automatically." : "The policy wants a person to approve it.");
+  const sup = (e.facts.find(f => f.name === "Supplier Cost Total") || {}).value;
+  const w = S.meta.write_enabled;
+  const actionBox = h("div", {"aria-live": "polite"});
+  async function act(path, body){
+    R(actionBox, loading("Working"));
+    try { await api(path, body || {}); openCase(c.case_id, document.querySelector(".replay .s9")); }
+    catch (err){ R(actionBox, failure("That did not go through.", err)); }
+  }
+  R(box,
+    h("div", {class: "grid", style: "align-items:end;row-gap:16px"},
+      h("div", {class: "s7", style: "display:flex;flex-direction:column;gap:8px"},
+        h("span", {class: "kicker"}, "Proposal " + letters.get(p.proposal_id) + " — " + p.proposal_id + ", revision " + p.revision),
+        h("h1", {style: word[1] === "no" ? "color:var(--red)" : ""}, word[0])),
+      h("p", {class: "s5 lede"}, lede)),
+    h("div", {style: "margin-top:36px"},
+      twoViews([...new Set([a.status, ...(a.reason_codes || [])])].concat(a.quoted_total != null ? [String(a.quoted_total)] : ["total withheld"]), d, p.requested_discount_percent,
+        "Supplier cost " + money(sup) + " · price " + money(d.selling_price) + " · approval " + (LEVEL[d.approval_level] || "none") + " · " + d.internal_reason)),
+    stepsView(e.steps, d),
+    h("div", {class: "grid section", style: "row-gap:24px"},
+      h("div", {class: "s4 r6"}, h("span", {class: "label"}, "Run again now"), h("div", {class: "mid", style: "margin-top:8px"}, !e.replay.available ? "Unavailable" : e.replay.identical ? "Identical" : "Different"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, "Same facts, policy v" + e.model_version + ", " + e.engine + ".")),
+      h("div", {class: "s4 r1"}, h("span", {class: "label"}, "Under today's policy"), h("div", {class: "mid", style: "margin-top:8px"}, e.under_current_model ? e.under_current_model.label : "Same version"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, e.under_current_model ? "Active version is v" + e.under_current_model.model_version + ". It would be evaluated again before issue." : "v" + e.model_version + " is still active.")),
+      h("div", {class: "s4 r1"}, h("span", {class: "label"}, "Prices and stock"), h("div", {class: "mid", style: "margin-top:8px"}, e.facts_since.changed ? "Changed" : "Unchanged"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, "Decided on " + e.facts_version + (e.facts_since.changed ? ", now " + e.facts_since.facts_version_now : "") + "."))),
+    (w && (p.state === "PENDING_APPROVAL" || p.state === "APPROVED")) ? h("div", {class: "section actions"},
+      p.state === "PENDING_APPROVAL" ? [h("button", {class: "btn", onclick: () => act("/proposals/" + p.proposal_id + "/approvals", {decision: "APPROVE"})}, "Approve as " + (LEVEL[d.approval_level] || "").toLowerCase()),
+        h("button", {class: "btn alt", onclick: () => act("/proposals/" + p.proposal_id + "/approvals", {decision: "REJECT"})}, "Reject")] :
+      h("button", {class: "btn", onclick: () => act("/proposals/" + p.proposal_id + "/finalize")}, "Issue quotation"), actionBox) : null,
+    factsView(e.facts, e.lines));
+}
+async function openDoc(id){
+  const r = await fetch("/console/api/documents/" + id, {headers: S.key ? {Authorization: "Bearer " + S.key} : {}});
+  const blob = new Blob([await r.text()], {type: "text/html"});
+  window.open(URL.createObjectURL(blob), "_blank", "noopener");
+}
+
+// policy
+async function viewPolicy(){
+  A(main, intro("Owned by finance and sales", "Policy.", "The whole pricing and approval policy, as nine decision tables in one DMN file. Each table answers one question; later tables use earlier answers. None of it lives in the agent's prompt."), loading("Loading the decision model"));
+  let data;
+  try { data = await api("/model"); } catch (e){ main.lastChild.replaceWith(failure("Could not load the policy.", e)); return; }
+  S.model = data;
+  const m = data.model, editable = S.meta.model.editable;
+  main.lastChild.replaceWith(h("div", {},
+    h("div", {class: "grid", style: "row-gap:24px"},
+      h("div", {class: "s3 r6"}, h("span", {class: "label"}, "Active version"), h("div", {class: "big", style: "margin-top:8px"}, "v" + data.version)),
+      h("div", {class: "s5 r1"}, h("span", {class: "label"}, "History"), h("div", {style: "margin-top:10px"}, data.versions.map(v =>
+        h("div", {style: "display:flex;gap:12px;padding:4px 0"}, h("span", {class: "mono", style: "min-width:56px;font-weight:600"}, "v" + v.version), h("span", {class: "muted"}, (v.active ? "active · " : "") + (v.note || "")))))),
+      h("div", {class: "s4 r1"}, h("span", {class: "label"}, "File"), h("p", {class: "mono small", style: "margin-top:10px;overflow-wrap:anywhere"}, data.sha256.slice(0, 24) + "…"),
+        h("a", {href: "/console/api/model/xml", download: true, class: "small", style: "font-weight:600;display:inline-block;margin-top:8px"}, "Download the DMN XML"),
+        h("p", {class: "small muted", style: "margin-top:6px"}, editable ? "Edit any cell below, test the draft, then release it as a new version." : "Read-only here. You can test a change; releasing it goes through the delivery pipeline."))),
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "How the tables connect")),
+      h("div", {class: "map"}, m.decisions.map((d, i) => h("button", {onclick: () => document.getElementById("t-" + i).scrollIntoView({behavior: "smooth", block: "start"})},
+        h("span", {class: "mid"}, pad(i + 1)), h("span", {class: "t"}, d.name), h("span", {class: "small muted"}, "uses " + d.requires.map(r => r.name).join(", ")))))),
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Facts the policy needs")),
+      h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Fact"), h("th", {}, "Source"), h("th", {}, "Meaning"))),
+        h("tbody", {}, m.inputs.map(i => h("tr", {}, h("td", {style: "font-weight:600;white-space:nowrap"}, i.name), h("td", {class: "muted"}, i.source), h("td", {}, i.description)))))),
+    m.decisions.map((d, i) => tableView(d, i, editable, data)),
+    h("div", {id: "draftout", "aria-live": "polite"}),
+    draftBar()));
+  refreshDraft();
+  if (S.flash){
+    const r = S.flash; S.flash = null;
+    const x = document.getElementById("draftout");
+    R(x, h("div", {class: "section r6"}, h("h2", {}, "Version " + r.version + " is active."), h("p", {class: "lede", style: "margin-top:8px"}, "Every new decision uses it. Earlier decisions still replay under the version that made them.")), impactView(r.impact, "What changed"));
+    x.scrollIntoView({block: "start"});
+  }
+}
+function tableView(d, i, editable, data){
+  return h("div", {class: "section", id: "t-" + i},
+    h("div", {class: "head"}, h("div", {style: "display:flex;gap:16px;align-items:baseline"}, h("span", {class: "mid"}, pad(i + 1)), h("h2", {}, d.name)),
+      h("span", {class: "small muted"}, "hit policy " + d.hit_policy.toLowerCase())),
+    h("p", {class: "lede", style: "margin-bottom:16px"}, d.description),
+    h("div", {style: "overflow-x:auto"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {style: "width:40px"}, "Rule"), d.inputs.map(c => h("th", {}, "When " + c.label)), h("th", {}, "Then " + d.outputs[0].label))),
+      h("tbody", {}, d.rules.map(r => h("tr", {}, h("td", {class: "mono muted"}, pad(r.index + 1)),
+        r.inputs.map(e => h("td", {}, cellInput(e, editable), h("span", {class: "plain"}, e.plain))),
+        h("td", {class: "then"}, cellInput(r.outputs[0], editable && !/[A-Za-z]{3,}.*[\*\/\(]/.test(r.outputs[0].text)),
+          d.name === "Authorization Outcome" ? h("span", {class: "plain"}, "agent is told " + data.safe_reason_codes[r.outputs[0].text.replace(/"/g, "")]) : null)))))));
+}
+function cellInput(e, editable){
+  if (!editable) return h("span", {class: "mono"}, e.text);
+  const inp = h("input", {class: "cell" + (S.edits[e.id] != null ? " changed" : ""), value: S.edits[e.id] ?? e.text, "aria-label": "Rule cell", spellcheck: "false"});
+  inp.style.width = Math.max(10, (S.edits[e.id] ?? e.text).length + 4) + "ch";
+  inp.addEventListener("input", () => {
+    if (inp.value.trim() === e.text) delete S.edits[e.id]; else S.edits[e.id] = inp.value;
+    inp.classList.toggle("changed", S.edits[e.id] != null); refreshDraft();
+  });
+  return inp;
+}
+const editList = () => Object.entries(S.edits).map(([id, text]) => ({id, text}));
+function nextVersion(){ const v = S.model.versions.map(x => x.version.split(".").map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).pop(); return v[0] + "." + (v[1] + 1) + ".0"; }
+function draftBar(){
+  const w = S.meta.write_enabled;
+  return h("div", {class: "draftbar", id: "draftbar", hidden: true},
+    h("span", {id: "draftcount", style: "font-weight:600"}), h("span", {class: "grow"}),
+    h("button", {class: "btn", onclick: testDraft}, "Test the draft"),
+    h("button", {class: "btn alt", onclick: () => { S.edits = {}; go("policy"); }}, "Discard"),
+    w ? [h("input", {id: "ver", "aria-label": "New version", value: nextVersion(), style: "width:84px"}),
+      h("input", {id: "vnote", "aria-label": "Reason for the change", placeholder: "Reason for the change", style: "width:220px"}),
+      h("button", {class: "btn", onclick: activateDraft}, "Release")] : null);
+}
+function refreshDraft(){
+  const bar = document.getElementById("draftbar"); if (!bar) return;
+  const n = Object.keys(S.edits).length; bar.hidden = n === 0;
+  document.getElementById("draftcount").textContent = n + (n === 1 ? " cell changed" : " cells changed");
+}
+function refused(problems){
+  return h("div", {class: "error"}, h("h3", {}, "Refused."), h("p", {class: "muted", style: "margin-bottom:8px"}, "This draft cannot be released:"),
+    h("ul", {style: "margin:0;padding-left:18px"}, problems.map(p => h("li", {}, (p.decision !== "-" ? p.decision + ": " : "") + p.detail))));
+}
+function impactView(imp, title){
+  const moves = Object.entries(imp.moves);
+  return h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, title)),
+    h("div", {class: "grid", style: "row-gap:20px"},
+      h("div", {class: "s4 r6"}, h("div", {class: "huge", style: "margin-top:0"}, imp.test_orders_changed), h("p", {class: "sentence", style: "font-size:18px;font-weight:500;margin-top:8px"}, "of " + imp.test_orders + " test orders decided differently.")),
+      h("div", {class: "s8 r1"}, moves.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Today"), h("th", {}, "With this draft"), h("th", {class: "num"}, "Orders"))),
+        h("tbody", {}, moves.map(([k, n]) => { const [a, b] = k.split(" -> "); return h("tr", {}, h("td", {}, a), h("td", {style: "font-weight:600"}, b), h("td", {class: "num"}, n)); }))) : h("p", {}, "No test order changes outcome."),
+        imp.examples.length ? h("p", {class: "small muted", style: "margin-top:12px"}, "For example: " + imp.examples.slice(0, 3).map(x => x.tier.toLowerCase() + " customer, " + x.units + " units, " + x.requested_discount + "% asked, cost at " + Math.round(x.cost_share_of_list * 100) + "% of list").join("; ") + ".") : null,
+        h("p", {style: "margin-top:12px"}, imp.recorded_decisions_replayed ? imp.recorded_decisions_changed.length + " of " + imp.recorded_decisions_replayed + " recorded decisions would change" + (imp.recorded_decisions_changed.length ? ": " + imp.recorded_decisions_changed.slice(0, 6).map(x => x.proposal_id + " (" + x.was + " → " + x.now + ")").join(", ") + (imp.recorded_decisions_changed.length > 6 ? ", and more." : ".") : ".") : "No recorded decisions to compare yet."))));
+}
+async function testDraft(){
+  const out = document.getElementById("draftout"); R(out, loading("Checking every table and deciding the test orders again"));
+  out.scrollIntoView({block: "center"});
+  try { const r = await api("/model/test", {edits: editList()}); R(out, r.ok ? impactView(r.impact, "What this draft would change") : refused(r.problems)); }
+  catch (e){ R(out, failure("The draft could not be tested.", e)); }
+}
+async function activateDraft(){
+  const out = document.getElementById("draftout"); R(out, loading("Checking the draft and releasing it"));
+  try {
+    const r = await api("/model/activate", {edits: editList(), version: document.getElementById("ver").value.trim(), note: document.getElementById("vnote").value});
+    if (!r.ok){ R(out, refused(r.problems)); return; }
+    S.edits = {}; S.meta = await api("/meta"); S.flash = r; go("policy");
+  } catch (e){ R(out, failure("The draft could not be released.", e)); }
+}
+
+// check an order
+function viewOrder(){
+  const cats = [["laptop", "Laptops", 150], ["monitor", "Monitors", 150], ["docking_station", "Docking stations", 50], ["warranty", "Warranties", 0]];
+  const cust = h("select", {id: "oc"}, S.meta.customers.map(c => h("option", {value: c.customer_id}, c.company_name + " (" + c.tier.toLowerCase() + ", " + c.status.toLowerCase() + ")")));
+  const disc = h("input", {type: "number", id: "od", value: "8", min: "-5", max: "40", step: "0.5"});
+  const lines = cats.map(([cat, label, q]) => {
+    const sel = h("select", {"aria-label": label + " product"}, S.meta.catalog.filter(p => p.category === cat).map(p => h("option", {value: p.sku, selected: p.tier === "alternative"}, p.name + " · " + money(p.list_price) + " · " + p.available + " in stock")));
+    const qty = h("input", {type: "number", min: "0", value: String(q), "aria-label": label + " quantity"});
+    return {sel, qty, row: h("tr", {}, h("td", {style: "font-weight:600;white-space:nowrap"}, label), h("td", {}, sel), h("td", {style: "width:120px"}, qty))};
+  });
+  const draft = Object.keys(S.edits).length ? h("input", {type: "checkbox", id: "ud", style: "width:auto"}) : null;
+  const out = h("div", {"aria-live": "polite"});
+  async function run(){
+    const items = lines.filter(l => +l.qty.value > 0).map(l => ({sku: l.sel.value, quantity: +l.qty.value}));
+    if (!items.length){ R(out, failure("Nothing to check.", "Add a quantity to at least one line.")); return; }
+    R(out, loading("Looking up facts and running the policy"));
+    try {
+      const r = await api("/orders/validate", {customer_id: cust.value, items, requested_discount_percent: +disc.value, edits: draft && draft.checked ? editList() : []});
+      if (!r.ok){ R(out, refused(r.problems)); return; }
+      const d = r.decision, [word, tone] = decisionLabel(d);
+      R(out, h("div", {class: "section"},
+        h("div", {class: "grid", style: "align-items:end;row-gap:16px"},
+          h("div", {class: "s7", style: "display:flex;flex-direction:column;gap:8px"}, h("span", {class: "kicker"}, r.customer.company_name + " — policy v" + r.model_version + (r.against === "draft" ? " (your draft)" : "")),
+            h("h1", {style: tone === "no" ? "color:var(--red)" : ""}, word)),
+          h("p", {class: "s5 lede"}, money(d.selling_price) + " for the order. " + (r.stock_ok ? "In stock, delivery in " + r.delivery_days + " days." : "Not enough stock for at least one item."))),
+        h("div", {style: "margin-top:36px"}, twoViews([d.status === "PENDING_APPROVAL" ? "APPROVAL_REQUIRED" : d.status, d.agent_would_see], d, +disc.value,
+          "Price " + money(d.selling_price) + " · approval " + (LEVEL[d.approval_level] || "none") + " · " + d.internal_reason)),
+        stepsView(r.steps, d), factsView(r.facts, r.lines)));
+    } catch (e){ R(out, failure("The order could not be checked.", e)); }
+  }
+  A(main, intro("Test bench", "Check an order.", "No agent involved. Choose the customer, the products and the discount to ask for. The service looks up the facts itself and the policy decides."),
+    h("div", {class: "grid form"},
+      h("div", {class: "s6"}, h("label", {class: "label", for: "oc"}, "Customer"), cust),
+      h("div", {class: "s3"}, h("label", {class: "label", for: "od"}, "Requested discount, %"), disc),
+      h("div", {class: "s12"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Line"), h("th", {}, "Product"), h("th", {}, "Quantity"))), h("tbody", {}, lines.map(l => l.row)))),
+      h("div", {class: "s12 actions"}, h("button", {class: "btn", onclick: run}, "Check the order"),
+        draft ? h("label", {style: "display:flex;gap:8px;align-items:center;font-size:13px"}, draft, "Use my unreleased policy draft") : null)),
+    out);
+}
+
+// run the agent
+function viewAgent(){
+  const r = S.meta.agent_runner, llm = r.reachable && r.llm_configured;
+  const cust = h("select", {id: "ac"}, S.meta.customers.map(c => h("option", {value: c.customer_id}, c.company_name + " (" + c.tier.toLowerCase() + ", " + c.status.toLowerCase() + ")")));
+  const text = h("textarea", {id: "at"}, S.meta.sample_requests[0].text);
+  const sample = h("select", {id: "as", onchange: () => { const s = S.meta.sample_requests[+sample.value]; text.value = s.text; cust.value = s.customer_id; }},
+    S.meta.sample_requests.map((s, i) => h("option", {value: i}, s.label)));
+  const mode = h("select", {id: "am"}, h("option", {value: "llm", disabled: !llm, selected: llm}, llm ? "LLM agent · " + r.model : "LLM agent (no model key)"),
+    h("option", {value: "reference", selected: !llm}, "Reference planner (not an LLM)"));
+  const out = h("div", {"aria-live": "polite"});
+  const runsBox = h("div", {});
+  const btn = h("button", {class: "btn", disabled: !r.reachable, onclick: run}, "Send to the agent");
+  async function run(){
+    btn.disabled = true;
+    const t0 = Date.now();
+    const ld = loading("The agent is working. An LLM run can take a minute.");
+    R(out, ld);
+    const tick = setInterval(() => { ld.firstChild.textContent = "The agent is working. " + Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
+    try {
+      const res = await api("/agent/run", {customer_id: cust.value, request_text: text.value, mode: mode.value});
+      R(out, runView(res));
+      if (res.ok) S.runs.unshift({text: text.value, res, mode: mode.value});
+      renderRuns(runsBox);
+    } catch (e){ R(out, failure("The agent could not be run.", e)); }
+    clearInterval(tick); btn.disabled = false;
+  }
+  A(main, intro("Test bench", "Run the agent.", "The request is registered inside the boundary first. The agent runs as a separate service and gets two opaque values: a case token and a credential for that case. Everything else it learns through the tool calls listed below."),
+    !r.reachable ? h("div", {class: "error"}, h("h3", {}, "The agent service is not reachable."), h("p", {}, r.configured ? "Check that the agent-runner process or container is running." : "Set NEXA_AGENT_RUNNER_URL, or start the stack with docker compose.")) : null,
+    r.reachable && !r.llm_configured ? h("p", {class: "notice", style: "margin-bottom:24px"}, "No model key is configured, so only the reference planner is available. Add GOOGLE_API_KEY to .env and restart to use the LLM agent.") : null,
+    h("div", {class: "grid form"},
+      h("div", {class: "s4"}, h("label", {class: "label", for: "as"}, "Start from an example"), sample),
+      h("div", {class: "s4"}, h("label", {class: "label", for: "ac"}, "Customer on file"), cust),
+      h("div", {class: "s4"}, h("label", {class: "label", for: "am"}, "Who works the case"), mode),
+      h("div", {class: "s12"}, h("label", {class: "label", for: "at"}, "Customer request, as received"), text),
+      h("div", {class: "s12 actions"}, btn)),
+    out, runsBox);
+  renderRuns(runsBox);
+}
+function runView(res){
+  if (!res.ok) return failure("The agent could not be run.", res.error);
+  const [word, tone, sentence] = outcome(res.outcome), run = res.run, u = run.usage;
+  const stat = (v, l) => h("div", {class: "s3 r1"}, h("div", {class: "mid"}, v), h("span", {class: "small muted"}, l));
+  return h("div", {class: "section"},
+    h("div", {class: "grid", style: "align-items:end;row-gap:16px"},
+      h("div", {class: "s7", style: "display:flex;flex-direction:column;gap:8px"}, h("span", {class: "kicker"}, res.case_id + " — " + run.model), h("h1", {style: tone === "no" ? "color:var(--red)" : ""}, word)),
+      h("div", {class: "s5"}, h("p", {class: "lede"}, sentence + (res.escalation_reason ? " Reason given: " + res.escalation_reason : "")),
+        run.error ? h("p", {class: "small", style: "margin-top:6px;color:var(--red)"}, run.error) : null,
+        h("button", {class: "link", style: "margin-top:10px", onclick: () => go("replay", {caseId: res.case_id, propId: null})}, "Open the full replay"))),
+    h("div", {class: "grid", style: "margin-top:32px;row-gap:20px"},
+      stat((run.latency_ms / 1000).toFixed(1) + " s", "end to end, " + (run.tool_latency_ms / 1000).toFixed(1) + " s in the trusted API"),
+      stat(run.trace.length, "tool calls"),
+      stat(u ? u.total_tokens.toLocaleString() : "none", u ? "tokens over " + u.model_calls + " model calls" : "tokens (no model used)"),
+      stat(run.blocked && run.blocked.length ? run.blocked.length : "0", "calls blocked by agent-side guardrails")),
+    res.intake.injection_suspected ? h("p", {class: "notice", style: "margin-top:20px"}, "Instruction-like text was found in the request and withheld from the agent.") : null,
+    h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "What the agent did"), h("span", {class: "small muted"}, "each call, and exactly what came back")),
+      h("ol", {class: "timeline"}, run.trace.map((c, i) => h("li", {}, h("details", {},
+        h("summary", {}, h("span", {class: "i"}, pad(i + 1)), h("span", {}, h("span", {class: "tool"}, c.tool), callGist(c)), h("span", {class: "ms"}, c.http_status + " · " + Math.round(c.ms) + " ms")),
+        h("pre", {}, "sent      " + pretty(c.request ?? {}) + "\n\nreturned  " + pretty(c.response))))))),
+    run.messages && run.messages.some(m => m.type === "text") ? h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "What the model wrote")),
+      run.messages.filter(m => m.type === "text").map(m => h("p", {class: "lede", style: "margin-bottom:10px"}, m.text))) : null);
+}
+function callGist(c){
+  const r = c.response || {};
+  if (r.error) return mark(r.error, "no");
+  if (c.tool === "evaluate_proposal") return h("span", {}, mark(r.status === "APPROVED" ? "Approved" : r.status === "REJECTED" ? "Rejected" : "Needs approval", r.status === "APPROVED" ? "ok" : r.status === "REJECTED" ? "no" : "wait"), h("span", {class: "small muted"}, "  " + (r.reason_codes || []).join(", ")));
+  if (c.tool === "request_proposal_finalization") return mark(r.status === "FINALIZED" ? "Issued" : "Waiting for approval", r.status === "FINALIZED" ? "ok" : "wait");
+  if (c.tool === "search_product_catalog") return h("span", {class: "small muted"}, (r.products || []).length + " products");
+  if (c.tool === "optimize_candidates") return h("span", {class: "small muted"}, (r.ranked || []).length + " permitted options");
+  if (c.tool === "escalate_to_human") return mark("Escalated", "wait");
+  return null;
+}
+function renderRuns(box){
+  if (!S.runs.length){ R(box); return; }
+  R(box, h("div", {class: "section"}, h("div", {class: "head"}, h("h2", {}, "Runs this session"), h("span", {class: "small muted"}, "compare outcome and path across runs")),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Request"), h("th", {}, "Worked by"), h("th", {}, "Outcome"), h("th", {}, "Evaluations"), h("th", {class: "num"}, "Calls"), h("th", {class: "num"}, "Time"), h("th", {class: "num"}, "Tokens"))),
+      h("tbody", {}, S.runs.map((x, i) => {
+        const tr = x.res.run.trace, ev = tr.filter(c => c.tool === "evaluate_proposal").map(c => ({APPROVED: "approved", REJECTED: "rejected", APPROVAL_REQUIRED: "approval"})[(c.response || {}).status] || "error");
+        const [, tone] = outcome(x.res.outcome);
+        return h("tr", {class: "click", onclick: () => go("replay", {caseId: x.res.case_id, propId: null})},
+          h("td", {class: "mono muted"}, pad(S.runs.length - i)), h("td", {class: "muted"}, x.text.slice(0, 60) + (x.text.length > 60 ? "…" : "")),
+          h("td", {}, x.mode === "llm" ? "LLM" : "Planner"), h("td", {}, mark(outcome(x.res.outcome)[0].replace(".", ""), tone)),
+          h("td", {class: "mono small"}, ev.join(" → ") || "none"), h("td", {class: "num"}, tr.length), h("td", {class: "num"}, (x.res.run.latency_ms / 1000).toFixed(1) + " s"),
+          h("td", {class: "num"}, x.res.run.usage ? x.res.run.usage.total_tokens.toLocaleString() : "—"));
+      })))));
+}
+
+start();
+</script>
+</body>
+</html>

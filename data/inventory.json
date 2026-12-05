@@ -1,0 +1,59 @@
+{
+  "snapshot_version": "INV-2027-01-15T08:00Z",
+  "items": [
+    {
+      "sku": "INTERNAL-SKU-9842",
+      "available": 400,
+      "warehouse": "WH-CENTRAL",
+      "lead_time_days": 7
+    },
+    {
+      "sku": "INTERNAL-SKU-7710",
+      "available": 180,
+      "warehouse": "WH-EAST",
+      "lead_time_days": 10
+    },
+    {
+      "sku": "INTERNAL-SKU-5120",
+      "available": 60,
+      "warehouse": "WH-CENTRAL",
+      "lead_time_days": 7
+    },
+    {
+      "sku": "INTERNAL-SKU-3301",
+      "available": 350,
+      "warehouse": "WH-CENTRAL",
+      "lead_time_days": 7
+    },
+    {
+      "sku": "INTERNAL-SKU-3388",
+      "available": 500,
+      "warehouse": "WH-EAST",
+      "lead_time_days": 5
+    },
+    {
+      "sku": "INTERNAL-SKU-3390",
+      "available": 900,
+      "warehouse": "WH-OVERSEAS",
+      "lead_time_days": 21
+    },
+    {
+      "sku": "INTERNAL-SKU-4402",
+      "available": 120,
+      "warehouse": "WH-CENTRAL",
+      "lead_time_days": 7
+    },
+    {
+      "sku": "INTERNAL-SKU-4470",
+      "available": 300,
+      "warehouse": "WH-EAST",
+      "lead_time_days": 5
+    },
+    {
+      "sku": "INTERNAL-SKU-6001",
+      "available": 100000,
+      "warehouse": "DIGITAL",
+      "lead_time_days": 0
+    }
+  ]
+}

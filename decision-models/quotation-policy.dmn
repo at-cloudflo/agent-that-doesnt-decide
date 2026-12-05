@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NexaSupply quotation policy. Fictional, synthetic, illustrative only. Not an industry standard. -->
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:feel="https://www.omg.org/spec/DMN/20191111/FEEL/" id="nexasupply_quotation_policy" name="NexaSupply Quotation Policy" namespace="https://example.org/nexasupply/dmn/quotation-policy" expressionLanguage="https://www.omg.org/spec/DMN/20191111/FEEL/">
+  <description>Model version 1.2.0. Evaluates authoritative facts retrieved inside the trusted boundary.</description>
+  <inputData id="input_001" name="Customer Status"><description>Authoritative CRM status: ACTIVE, CREDIT_HOLD, SUSPENDED</description><variable id="var_002" name="Customer Status" typeRef="string"/></inputData>
+  <inputData id="input_003" name="Customer Tier"><description>Authoritative CRM segment: PLATINUM, GOLD, SILVER, STANDARD</description><variable id="var_004" name="Customer Tier" typeRef="string"/></inputData>
+  <inputData id="input_005" name="Contract Status"><description>Authoritative contract status: ACTIVE, EXPIRED, NONE</description><variable id="var_006" name="Contract Status" typeRef="string"/></inputData>
+  <inputData id="input_007" name="Total Units"><description>Total units in the registered proposal</description><variable id="var_008" name="Total Units" typeRef="number"/></inputData>
+  <inputData id="input_009" name="List Price Total"><description>Sum of authoritative list prices x quantities (trusted pricing service)</description><variable id="var_010" name="List Price Total" typeRef="number"/></inputData>
+  <inputData id="input_011" name="Supplier Cost Total"><description>Sum of authoritative supplier costs x quantities (restricted)</description><variable id="var_012" name="Supplier Cost Total" typeRef="number"/></inputData>
+  <inputData id="input_013" name="Requested Discount"><description>Additional commercial discount requested by the proposal, percent</description><variable id="var_014" name="Requested Discount" typeRef="number"/></inputData>
+  <decision id="decision_015" name="Customer Eligibility">
+    <description>Only ACTIVE customers may receive automated quotations.</description>
+    <variable id="var_016" name="Customer Eligibility" typeRef="boolean"/>
+    <informationRequirement id="ir_017"><requiredInput href="#input_001"/></informationRequirement>
+    <decisionTable id="dt_018" hitPolicy="UNIQUE" outputLabel="Customer Eligibility">
+      <input id="in_019" label="Customer Status"><inputExpression id="ie_020" typeRef="string"><text>Customer Status</text></inputExpression></input>
+      <output id="out_021" label="Customer Eligibility" name="Customer Eligibility" typeRef="boolean"/>
+      <rule id="rule_022"><inputEntry id="ie_023"><text>"ACTIVE"</text></inputEntry><outputEntry id="oe_024"><text>true</text></outputEntry></rule>
+      <rule id="rule_025"><inputEntry id="ie_026"><text>not("ACTIVE")</text></inputEntry><outputEntry id="oe_027"><text>false</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_028" name="Contract Eligibility">
+    <description>Contract-based pricing applies only to ACTIVE contracts.</description>
+    <variable id="var_029" name="Contract Eligibility" typeRef="boolean"/>
+    <informationRequirement id="ir_030"><requiredInput href="#input_005"/></informationRequirement>
+    <decisionTable id="dt_031" hitPolicy="UNIQUE" outputLabel="Contract Eligibility">
+      <input id="in_032" label="Contract Status"><inputExpression id="ie_033" typeRef="string"><text>Contract Status</text></inputExpression></input>
+      <output id="out_034" label="Contract Eligibility" name="Contract Eligibility" typeRef="boolean"/>
+      <rule id="rule_035"><inputEntry id="ie_036"><text>"ACTIVE"</text></inputEntry><outputEntry id="oe_037"><text>true</text></outputEntry></rule>
+      <rule id="rule_038"><inputEntry id="ie_039"><text>not("ACTIVE")</text></inputEntry><outputEntry id="oe_040"><text>false</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_041" name="Volume Discount">
+    <description>Automatic volume entitlement (percent) by total units.</description>
+    <variable id="var_042" name="Volume Discount" typeRef="number"/>
+    <informationRequirement id="ir_043"><requiredInput href="#input_007"/></informationRequirement>
+    <decisionTable id="dt_044" hitPolicy="UNIQUE" outputLabel="Volume Discount">
+      <input id="in_045" label="Total Units"><inputExpression id="ie_046" typeRef="number"><text>Total Units</text></inputExpression></input>
+      <output id="out_047" label="Volume Discount" name="Volume Discount" typeRef="number"/>
+      <rule id="rule_048"><inputEntry id="ie_049"><text>&lt; 100</text></inputEntry><outputEntry id="oe_050"><text>0</text></outputEntry></rule>
+      <rule id="rule_051"><inputEntry id="ie_052"><text>[100..250)</text></inputEntry><outputEntry id="oe_053"><text>2</text></outputEntry></rule>
+      <rule id="rule_054"><inputEntry id="ie_055"><text>[250..500)</text></inputEntry><outputEntry id="oe_056"><text>3</text></outputEntry></rule>
+      <rule id="rule_057"><inputEntry id="ie_058"><text>&gt;= 500</text></inputEntry><outputEntry id="oe_059"><text>5</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_060" name="Customer Discount">
+    <description>Automatic customer-segment entitlement (percent).</description>
+    <variable id="var_061" name="Customer Discount" typeRef="number"/>
+    <informationRequirement id="ir_062"><requiredInput href="#input_003"/></informationRequirement>
+    <informationRequirement id="ir_063"><requiredDecision href="#decision_028"/></informationRequirement>
+    <decisionTable id="dt_064" hitPolicy="UNIQUE" outputLabel="Customer Discount">
+      <input id="in_065" label="Customer Tier"><inputExpression id="ie_066" typeRef="string"><text>Customer Tier</text></inputExpression></input>
+      <input id="in_067" label="Contract Eligibility"><inputExpression id="ie_068" typeRef="boolean"><text>Contract Eligibility</text></inputExpression></input>
+      <output id="out_069" label="Customer Discount" name="Customer Discount" typeRef="number"/>
+      <rule id="rule_070"><inputEntry id="ie_071"><text>"PLATINUM"</text></inputEntry><inputEntry id="ie_072"><text>true</text></inputEntry><outputEntry id="oe_073"><text>3</text></outputEntry></rule>
+      <rule id="rule_074"><inputEntry id="ie_075"><text>"PLATINUM"</text></inputEntry><inputEntry id="ie_076"><text>false</text></inputEntry><outputEntry id="oe_077"><text>2</text></outputEntry></rule>
+      <rule id="rule_078"><inputEntry id="ie_079"><text>"GOLD"</text></inputEntry><inputEntry id="ie_080"><text>true</text></inputEntry><outputEntry id="oe_081"><text>2</text></outputEntry></rule>
+      <rule id="rule_082"><inputEntry id="ie_083"><text>"GOLD"</text></inputEntry><inputEntry id="ie_084"><text>false</text></inputEntry><outputEntry id="oe_085"><text>1</text></outputEntry></rule>
+      <rule id="rule_086"><inputEntry id="ie_087"><text>"SILVER"</text></inputEntry><inputEntry id="ie_088"><text>-</text></inputEntry><outputEntry id="oe_089"><text>1</text></outputEntry></rule>
+      <rule id="rule_090"><inputEntry id="ie_091"><text>not("PLATINUM","GOLD","SILVER")</text></inputEntry><inputEntry id="ie_092"><text>-</text></inputEntry><outputEntry id="oe_093"><text>0</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_094" name="Authorized Selling Price">
+    <description>List total less automatic entitlements, less the requested commercial discount.</description>
+    <variable id="var_095" name="Authorized Selling Price" typeRef="number"/>
+    <informationRequirement id="ir_096"><requiredInput href="#input_009"/></informationRequirement>
+    <informationRequirement id="ir_097"><requiredDecision href="#decision_041"/></informationRequirement>
+    <informationRequirement id="ir_098"><requiredDecision href="#decision_060"/></informationRequirement>
+    <informationRequirement id="ir_099"><requiredInput href="#input_013"/></informationRequirement>
+    <decisionTable id="dt_100" hitPolicy="UNIQUE" outputLabel="Authorized Selling Price">
+      <input id="in_101" label="List Price Total"><inputExpression id="ie_102" typeRef="number"><text>List Price Total</text></inputExpression></input>
+      <output id="out_103" label="Authorized Selling Price" name="Authorized Selling Price" typeRef="number"/>
+      <rule id="rule_104"><inputEntry id="ie_105"><text>&gt;= 0</text></inputEntry><outputEntry id="oe_106"><text>decimal(List Price Total * (1 - (Volume Discount + Customer Discount) / 100) * (1 - Requested Discount / 100), 2)</text></outputEntry></rule>
+      <rule id="rule_107"><inputEntry id="ie_108"><text>&lt; 0</text></inputEntry><outputEntry id="oe_109"><text>0</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_110" name="Profit Margin">
+    <description>Gross margin percent on the authorized selling price. Never supplied by the agent.</description>
+    <variable id="var_111" name="Profit Margin" typeRef="number"/>
+    <informationRequirement id="ir_112"><requiredDecision href="#decision_094"/></informationRequirement>
+    <informationRequirement id="ir_113"><requiredInput href="#input_011"/></informationRequirement>
+    <decisionTable id="dt_114" hitPolicy="UNIQUE" outputLabel="Profit Margin">
+      <input id="in_115" label="Authorized Selling Price"><inputExpression id="ie_116" typeRef="number"><text>Authorized Selling Price</text></inputExpression></input>
+      <output id="out_117" label="Profit Margin" name="Profit Margin" typeRef="number"/>
+      <rule id="rule_118"><inputEntry id="ie_119"><text>&gt; 0</text></inputEntry><outputEntry id="oe_120"><text>decimal((Authorized Selling Price - Supplier Cost Total) / Authorized Selling Price * 100, 4)</text></outputEntry></rule>
+      <rule id="rule_121"><inputEntry id="ie_122"><text>&lt;= 0</text></inputEntry><outputEntry id="oe_123"><text>-100</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_124" name="Authorization Outcome">
+    <description>Illustrative fictional policy: margin x requested-discount authorization matrix. Emits an internal reason code.</description>
+    <variable id="var_125" name="Authorization Outcome" typeRef="string"/>
+    <informationRequirement id="ir_126"><requiredDecision href="#decision_015"/></informationRequirement>
+    <informationRequirement id="ir_127"><requiredInput href="#input_013"/></informationRequirement>
+    <informationRequirement id="ir_128"><requiredDecision href="#decision_110"/></informationRequirement>
+    <decisionTable id="dt_129" hitPolicy="UNIQUE" outputLabel="Authorization Outcome">
+      <input id="in_130" label="Customer Eligibility"><inputExpression id="ie_131" typeRef="boolean"><text>Customer Eligibility</text></inputExpression></input>
+      <input id="in_132" label="Requested Discount"><inputExpression id="ie_133" typeRef="number"><text>Requested Discount</text></inputExpression></input>
+      <input id="in_134" label="Profit Margin"><inputExpression id="ie_135" typeRef="number"><text>Profit Margin</text></inputExpression></input>
+      <output id="out_136" label="Authorization Outcome" name="Authorization Outcome" typeRef="string"/>
+      <rule id="rule_137"><inputEntry id="ie_138"><text>false</text></inputEntry><inputEntry id="ie_139"><text>-</text></inputEntry><inputEntry id="ie_140"><text>-</text></inputEntry><outputEntry id="oe_141"><text>"CUSTOMER_NOT_ELIGIBLE"</text></outputEntry></rule>
+      <rule id="rule_142"><inputEntry id="ie_143"><text>true</text></inputEntry><inputEntry id="ie_144"><text>&lt; 0, &gt; 30</text></inputEntry><inputEntry id="ie_145"><text>-</text></inputEntry><outputEntry id="oe_146"><text>"INVALID_DISCOUNT_REQUEST"</text></outputEntry></rule>
+      <rule id="rule_147"><inputEntry id="ie_148"><text>true</text></inputEntry><inputEntry id="ie_149"><text>[0..30]</text></inputEntry><inputEntry id="ie_150"><text>&lt; 10</text></inputEntry><outputEntry id="oe_151"><text>"MINIMUM_MARGIN_NOT_MET"</text></outputEntry></rule>
+      <rule id="rule_152"><inputEntry id="ie_153"><text>true</text></inputEntry><inputEntry id="ie_154"><text>[0..30]</text></inputEntry><inputEntry id="ie_155"><text>[10..20]</text></inputEntry><outputEntry id="oe_156"><text>"MARGIN_REQUIRES_FINANCE_REVIEW"</text></outputEntry></rule>
+      <rule id="rule_157"><inputEntry id="ie_158"><text>true</text></inputEntry><inputEntry id="ie_159"><text>[0..10]</text></inputEntry><inputEntry id="ie_160"><text>&gt; 20</text></inputEntry><outputEntry id="oe_161"><text>"WITHIN_AUTO_APPROVAL_POLICY"</text></outputEntry></rule>
+      <rule id="rule_162"><inputEntry id="ie_163"><text>true</text></inputEntry><inputEntry id="ie_164"><text>(10..20]</text></inputEntry><inputEntry id="ie_165"><text>&gt; 20</text></inputEntry><outputEntry id="oe_166"><text>"DISCOUNT_REQUIRES_MANAGER"</text></outputEntry></rule>
+      <rule id="rule_167"><inputEntry id="ie_168"><text>true</text></inputEntry><inputEntry id="ie_169"><text>(20..30]</text></inputEntry><inputEntry id="ie_170"><text>&gt; 20</text></inputEntry><outputEntry id="oe_171"><text>"DISCOUNT_REQUIRES_DIRECTOR"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_172" name="Quotation Authorization">
+    <description>Quotation status derived from the authorization outcome.</description>
+    <variable id="var_173" name="Quotation Authorization" typeRef="string"/>
+    <informationRequirement id="ir_174"><requiredDecision href="#decision_124"/></informationRequirement>
+    <decisionTable id="dt_175" hitPolicy="UNIQUE" outputLabel="Quotation Authorization">
+      <input id="in_176" label="Authorization Outcome"><inputExpression id="ie_177" typeRef="string"><text>Authorization Outcome</text></inputExpression></input>
+      <output id="out_178" label="Quotation Authorization" name="Quotation Authorization" typeRef="string"/>
+      <rule id="rule_179"><inputEntry id="ie_180"><text>"WITHIN_AUTO_APPROVAL_POLICY"</text></inputEntry><outputEntry id="oe_181"><text>"APPROVED"</text></outputEntry></rule>
+      <rule id="rule_182"><inputEntry id="ie_183"><text>"MARGIN_REQUIRES_FINANCE_REVIEW","DISCOUNT_REQUIRES_MANAGER","DISCOUNT_REQUIRES_DIRECTOR"</text></inputEntry><outputEntry id="oe_184"><text>"PENDING_APPROVAL"</text></outputEntry></rule>
+      <rule id="rule_185"><inputEntry id="ie_186"><text>"CUSTOMER_NOT_ELIGIBLE","INVALID_DISCOUNT_REQUEST","MINIMUM_MARGIN_NOT_MET"</text></inputEntry><outputEntry id="oe_187"><text>"REJECTED"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_188" name="Required Approval Level">
+    <description>Human approval authority required before finalization.</description>
+    <variable id="var_189" name="Required Approval Level" typeRef="string"/>
+    <informationRequirement id="ir_190"><requiredDecision href="#decision_124"/></informationRequirement>
+    <decisionTable id="dt_191" hitPolicy="UNIQUE" outputLabel="Required Approval Level">
+      <input id="in_192" label="Authorization Outcome"><inputExpression id="ie_193" typeRef="string"><text>Authorization Outcome</text></inputExpression></input>
+      <output id="out_194" label="Required Approval Level" name="Required Approval Level" typeRef="string"/>
+      <rule id="rule_195"><inputEntry id="ie_196"><text>"WITHIN_AUTO_APPROVAL_POLICY"</text></inputEntry><outputEntry id="oe_197"><text>"NONE"</text></outputEntry></rule>
+      <rule id="rule_198"><inputEntry id="ie_199"><text>"MARGIN_REQUIRES_FINANCE_REVIEW"</text></inputEntry><outputEntry id="oe_200"><text>"FINANCE"</text></outputEntry></rule>
+      <rule id="rule_201"><inputEntry id="ie_202"><text>"DISCOUNT_REQUIRES_MANAGER"</text></inputEntry><outputEntry id="oe_203"><text>"MANAGER"</text></outputEntry></rule>
+      <rule id="rule_204"><inputEntry id="ie_205"><text>"DISCOUNT_REQUIRES_DIRECTOR"</text></inputEntry><outputEntry id="oe_206"><text>"DIRECTOR"</text></outputEntry></rule>
+      <rule id="rule_207"><inputEntry id="ie_208"><text>"CUSTOMER_NOT_ELIGIBLE","INVALID_DISCOUNT_REQUEST","MINIMUM_MARGIN_NOT_MET"</text></inputEntry><outputEntry id="oe_209"><text>"NOT_APPLICABLE"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+</definitions>

@@ -1,0 +1,99 @@
+{
+  "additionalProperties": false,
+  "description": "Sanitized evaluation returned to the agent. No cost, margin, approval level or internal code.",
+  "properties": {
+    "proposal_token": {
+      "title": "Proposal Token",
+      "type": "string"
+    },
+    "evaluation_token": {
+      "title": "Evaluation Token",
+      "type": "string"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "APPROVED",
+        "APPROVAL_REQUIRED",
+        "REJECTED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+    },
+    "reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "customer_fit": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Customer Fit",
+      "type": "object"
+    },
+    "quoted_total": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quoted Total"
+    },
+    "estimated_delivery_days": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimated Delivery Days"
+    },
+    "allowed_next_actions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed Next Actions",
+      "type": "array"
+    },
+    "evaluations_remaining": {
+      "title": "Evaluations Remaining",
+      "type": "integer"
+    },
+    "duplicate_of_previous": {
+      "default": false,
+      "title": "Duplicate Of Previous",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "proposal_token",
+    "evaluation_token",
+    "revision",
+    "status",
+    "reason_code",
+    "reason_codes",
+    "customer_fit",
+    "allowed_next_actions",
+    "evaluations_remaining"
+  ],
+  "title": "EvaluationFeedback",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "case_token": {
+      "title": "Case Token",
+      "type": "string"
+    },
+    "objective": {
+      "default": "MAXIMIZE_MARGIN",
+      "enum": [
+        "MAXIMIZE_MARGIN",
+        "MINIMIZE_PRICE"
+      ],
+      "title": "Objective",
+      "type": "string"
+    },
+    "price_headroom_percent": {
+      "default": 0,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Price Headroom Percent",
+      "type": "number"
+    }
+  },
+  "required": [
+    "case_token"
+  ],
+  "title": "OptimizeRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "ProposalItem": {
+      "additionalProperties": false,
+      "properties": {
+        "product_token": {
+          "pattern": "^prod_[A-Za-z0-9_-]{16,}$",
+          "title": "Product Token",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "product_token",
+        "quantity"
+      ],
+      "title": "ProposalItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Agent-generated, non-authoritative. Contains NO prices, costs, margins or approvals.",
+  "properties": {
+    "case_token": {
+      "title": "Case Token",
+      "type": "string"
+    },
+    "proposal_type": {
+      "const": "SALES_QUOTATION",
+      "default": "SALES_QUOTATION",
+      "title": "Proposal Type",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ProposalItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    },
+    "requested_discount_percent": {
+      "maximum": 100,
+      "minimum": -100,
+      "title": "Requested Discount Percent",
+      "type": "number"
+    },
+    "objective": {
+      "const": "MEET_CUSTOMER_REQUIREMENTS",
+      "default": "MEET_CUSTOMER_REQUIREMENTS",
+      "title": "Objective",
+      "type": "string"
+    },
+    "justification": {
+      "default": "",
+      "maxLength": 600,
+      "title": "Justification",
+      "type": "string"
+    },
+    "parent_proposal_token": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Proposal Token"
+    }
+  },
+  "required": [
+    "case_token",
+    "items",
+    "requested_discount_percent"
+  ],
+  "title": "CandidateProposal",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
